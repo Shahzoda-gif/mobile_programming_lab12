@@ -22,7 +22,7 @@ class PersonTile extends StatelessWidget {
           child: Image.network(
             person.thumbnail,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => const ColoredBox(
+            errorBuilder: (_, _, _) => const ColoredBox(
               color: Color(0xFFE0E0E0),
               child: Icon(Icons.person),
             ),

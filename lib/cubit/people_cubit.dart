@@ -20,12 +20,16 @@ final class PeopleLoaded extends PeopleState {
     this.people, {
     required this.seed,
     required this.page,
+    this.results = 20,
+    this.nats = const [],
     this.loadingMore = false,
   });
 
   final List<Person> people;
   final String seed;
   final int page;
+  final int results;
+  final List<String> nats;
   final bool loadingMore;
 }
 
@@ -34,12 +38,28 @@ class PeopleCubit extends Cubit<PeopleState> {
 
   final PeopleApi _api;
 
-  Future<void> load({String seed = 'lab12'}) async {
+  Future<void> load({
+    String seed = 'lab12',
+    int results = 20,
+    List<String> nats = const [],
+  }) async {
     emit(const PeopleLoading());
     try {
-      final page = await _api.getPeople(seed: seed);
+      final page = await _api.getPeople(
+        seed: seed,
+        results: results,
+        nats: nats,
+      );
       if (isClosed) return;
-      emit(PeopleLoaded(page.people, seed: page.seed, page: page.page));
+      emit(
+        PeopleLoaded(
+          page.people,
+          seed: page.seed,
+          page: page.page,
+          results: results,
+          nats: nats,
+        ),
+      );
     } on ApiException catch (e) {
       if (!isClosed) emit(PeopleError(e.message));
     }
@@ -47,7 +67,16 @@ class PeopleCubit extends Cubit<PeopleState> {
 
   Future<void> refresh() async {
     final newSeed = DateTime.now().millisecondsSinceEpoch.toString();
-    await load(seed: newSeed);
+    final current = state;
+    if (current is PeopleLoaded) {
+      await load(
+        seed: newSeed,
+        results: current.results,
+        nats: current.nats,
+      );
+    } else {
+      await load(seed: newSeed);
+    }
   }
 
   Future<void> loadMore() async {
@@ -59,6 +88,8 @@ class PeopleCubit extends Cubit<PeopleState> {
         current.people,
         seed: current.seed,
         page: current.page,
+        results: current.results,
+        nats: current.nats,
         loadingMore: true,
       ),
     );
@@ -67,6 +98,8 @@ class PeopleCubit extends Cubit<PeopleState> {
       final next = await _api.getPeople(
         seed: current.seed,
         page: current.page + 1,
+        results: current.results,
+        nats: current.nats,
       );
       if (isClosed) return;
       emit(
@@ -74,6 +107,8 @@ class PeopleCubit extends Cubit<PeopleState> {
           [...current.people, ...next.people],
           seed: current.seed,
           page: next.page,
+          results: current.results,
+          nats: current.nats,
         ),
       );
     } on ApiException {
@@ -83,6 +118,8 @@ class PeopleCubit extends Cubit<PeopleState> {
             current.people,
             seed: current.seed,
             page: current.page,
+            results: current.results,
+            nats: current.nats,
             loadingMore: false,
           ),
         );

@@ -55,7 +55,7 @@ class PeopleListScreen extends StatelessWidget {
                 onRefresh: () => context.read<PeopleCubit>().refresh(),
                 child: ListView.separated(
                   itemCount: people.length + 1,
-                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, index) {
                     if (index == people.length) {
                       return Padding(
