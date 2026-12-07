@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubit/people_cubit.dart';
 import '../widgets/person_tile.dart';
+import 'favourites_screen.dart';
 import 'person_details_screen.dart';
+import 'settings_screen.dart';
 
 class PeopleListScreen extends StatelessWidget {
   const PeopleListScreen({super.key});
@@ -15,16 +17,20 @@ class PeopleListScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Favourites coming in Part 5')),
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const FavouritesScreen(),
+                ),
               );
             },
             child: const Text('Favourites'),
           ),
           TextButton(
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Settings coming in Part 4')),
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const SettingsScreen(),
+                ),
               );
             },
             child: const Text('Settings'),

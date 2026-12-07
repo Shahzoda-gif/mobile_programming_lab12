@@ -64,4 +64,44 @@ class Person {
       picture: picture['large'] as String,
     );
   }
+
+  Map<String, dynamic> toStoredJson() => {
+        'uuid': uuid,
+        'firstName': firstName,
+        'lastName': lastName,
+        'email': email,
+        'phone': phone,
+        'city': city,
+        'country': country,
+        'postcode': postcode,
+        'nat': nat,
+        'birthday': birthday.toIso8601String(),
+        'age': age,
+        'latitude': latitude,
+        'longitude': longitude,
+        'idValue': idValue,
+        'picture': picture,
+        'thumbnail': thumbnail,
+      };
+
+  factory Person.fromStoredJson(Map<String, dynamic> json) {
+    return Person(
+      uuid: json['uuid'] as String,
+      firstName: json['firstName'] as String,
+      lastName: json['lastName'] as String,
+      email: json['email'] as String,
+      phone: json['phone'] as String,
+      city: json['city'] as String,
+      country: json['country'] as String,
+      postcode: json['postcode'] as String,
+      nat: json['nat'] as String,
+      birthday: DateTime.parse(json['birthday'] as String),
+      age: (json['age'] as num).toInt(),
+      latitude: (json['latitude'] as num).toDouble(),
+      longitude: (json['longitude'] as num).toDouble(),
+      idValue: json['idValue'] as String?,
+      picture: json['picture'] as String,
+      thumbnail: json['thumbnail'] as String,
+    );
+  }
 }
