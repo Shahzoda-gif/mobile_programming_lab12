@@ -1,11 +1,12 @@
-import 'dart:convert';
 import 'dart:async';
+import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/people_page.dart';
 
 class ApiException implements Exception {
   const ApiException(this.message);
   final String message;
+
   @override
   String toString() => message;
 }
@@ -14,6 +15,7 @@ class PeopleApi {
   PeopleApi({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
+
   static const _host = 'randomuser.me';
   static const _fields =
       'name,location,email,login,dob,phone,id,picture,nat';
@@ -31,34 +33,36 @@ class PeopleApi {
       'inc': _fields,
       if (nats.isNotEmpty) 'nat': nats.join(','),
     });
-    return PeoplePage.fromJson(await _get(uri));
+    try {
+      return PeoplePage.fromJson(await _get(uri));
+    } on FormatException {
+      throw const ApiException('Invalid response format from server.');
+    } on TypeError {
+      throw const ApiException('Invalid response format from server.');
+    }
   }
 
   Future<Map<String, dynamic>> _get(Uri uri) async {
     try {
-      final response = await _client.get(uri).timeout(
-            const Duration(seconds: 10),
-          );
+      final response = await _client
+          .get(uri)
+          .timeout(const Duration(seconds: 10));
+
       if (response.statusCode != 200) {
         throw ApiException('Server answered ${response.statusCode}');
       }
+
       final json = jsonDecode(response.body) as Map<String, dynamic>;
       if (json['error'] case final String message) {
         throw ApiException(message);
       }
       return json;
     } on TimeoutException {
-      throw const ApiException(
-        'The request took too long. Please check your connection.',
-      );
+      throw const ApiException('Request timed out. Please try again.');
     } on http.ClientException {
-      throw const ApiException(
-        'Could not connect to the server. Please check your connection.',
-      );
+      throw const ApiException('Network error. Check your connection.');
     } on FormatException {
-      throw const ApiException('The server returned invalid data.');
-    } on ApiException {
-      rethrow;
+      throw const ApiException('Invalid response format from server.');
     }
   }
 }
